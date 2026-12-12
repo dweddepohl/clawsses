@@ -14,6 +14,8 @@ val localProperties = Properties().apply {
     }
 }
 
+val rokidPrototype = providers.gradleProperty("rokidPrototype").orNull == "true"
+
 android {
     namespace = "com.clawsses.phone"
     compileSdk = 34
@@ -24,6 +26,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
+        manifestPlaceholders["phoneAppLabel"] = "@string/app_name"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -35,6 +38,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (rokidPrototype) {
+                applicationIdSuffix = ".rokidprototype"
+                manifestPlaceholders["phoneAppLabel"] = "Clawsses Rokid Prototype"
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

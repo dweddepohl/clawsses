@@ -1,0 +1,28 @@
+workflows:
+  chatgpt-bridge-android:
+    name: ChatGPT Bridge Android
+    max_build_duration: 45
+    environment:
+      java: 17
+    scripts:
+      - name: Configure Android SDK
+        script: |
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+          SDKMANAGER="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "build-tools;35.0.0"
+      - name: Build debug APK
+        script: |
+          chmod +x gradlew
+          ./gradlew :phone-app:assembleDebug -ProkidPrototype=true --stacktrace
+      - name: Verify APK
+        script: |
+          APK=phone-app/build/outputs/apk/debug/phone-app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
+          mkdir -p artifacts
+          cp "$APK" artifacts/chatgpt-bridge-debug.apk
+          sha256sum artifacts/chatgpt-bridge-debug.apk > artifacts/chatgpt-bridge-debug.apk.sha256
+    artifacts:
+      - artifacts/*.apk
+      - artifacts/*.sha256

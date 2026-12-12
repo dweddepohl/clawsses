@@ -932,6 +932,15 @@ object RokidSdkManager {
         return cxrApi?.takeGlassPhotoGlobal(width, height, quality, photoResultCallback)
     }
 
+    // Do not queue this capture in the OpenClaw conversation.
+    fun captureMediaPhoto(result: (ByteArray?) -> Unit): ValueUtil.CxrStatus? {
+        return cxrApi?.takeGlassPhotoGlobal(640, 480, 75, object : PhotoResultCallback {
+            override fun onPhotoResult(status: ValueUtil.CxrStatus?, photo: ByteArray?) {
+                result(photo?.takeIf { it.isNotEmpty() })
+            }
+        })
+    }
+
     /**
      * Cleanup SDK resources
      */

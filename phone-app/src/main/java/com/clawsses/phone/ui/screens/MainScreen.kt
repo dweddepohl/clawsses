@@ -119,6 +119,7 @@ fun MainScreen() {
     val phoneLoadingMore by openClawClient.isLoadingMoreHistory.collectAsState()
     var inputText by remember { mutableStateOf("") }
     var showSettings by remember { mutableStateOf(false) }
+    var showRokidMedia by remember { mutableStateOf(false) }
     var showSessionPicker by remember { mutableStateOf(false) }
     var pendingPhotos by remember { mutableStateOf<List<String>>(emptyList()) }
     val listState = rememberLazyListState()
@@ -528,12 +529,17 @@ fun MainScreen() {
         }
     }
 
+    if (showRokidMedia) {
+        RokidMediaDialog(onDismiss = { showRokidMedia = false })
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Clawsses") },
                 actions = {
+                    TextButton(onClick = { showRokidMedia = true }) { Text("Rokid media") }
                     IconButton(onClick = { showSettings = true }) {
                         Icon(Icons.Default.Settings, "Settings")
                     }

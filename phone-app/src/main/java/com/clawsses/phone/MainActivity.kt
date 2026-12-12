@@ -73,7 +73,21 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    MainScreen()
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Button(
+                            onClick = {
+                                startActivity(android.content.Intent(
+                                    this@MainActivity, ChatGptBridgeActivity::class.java
+                                ))
+                            },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = androidx.compose.ui.unit.Dp(12f))
+                        ) {
+                            Text("Open ChatGPT Bridge")
+                        }
+                        Box(modifier = Modifier.weight(1f)) {
+                            MainScreen()
+                        }
+                    }
                 }
             }
         }
